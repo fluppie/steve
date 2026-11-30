@@ -15,14 +15,15 @@ Het script maakt eerst een back-up van de database (in `~/steve-backups`),
 neemt de instellingen over uit de oude installatie (`~/steve`), bouwt SteVe en
 installeert de systemd-service `steve`, die automatisch start bij het opstarten.
 
-Later bijwerken in dezelfde map (na een `git pull` of eigen wijzigingen):
+Later bijwerken in dezelfde map (na eigen wijzigingen of een nieuwe versie):
 
 ```
+cd ~/steve-new
 git pull
-sudo systemctl stop steve
-./mvnw -B -ntp clean package -Pprod,mysql     # of -Pprod,mariadb
-sudo systemctl start steve
+bash deploy/install.sh
 ```
+
+Het script stopt de service, maakt een back-up, bouwt opnieuw en start de service.
 
 Maak voor elke update een snapshot van de VM of een databaseback-up: de build
 migreert de database en een oudere SteVe werkt daarna niet meer op die database.

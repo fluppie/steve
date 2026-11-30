@@ -59,10 +59,14 @@ steve:
     # Which transport (SOAP and JSON-over-WebSocket) of which OCPP version (1.2, 1.5 and 1.6) should we enable?
     # This configuration affects the endpoints we expose for station communication, but also the corresponding web page
     # for OCPP operations (e.g. if soap and json both are disabled for v12, OCPP 1.2 Operations page will be disabled).
+    #
+    # Eigen installatie (branch production): SOAP staat UIT voor alle versies. Het SOAP-eindpunt (/services) kent
+    # geen enkele authenticatie en stond daardoor open voor iedereen. Al onze laadpalen gebruiken JSON/WebSocket.
+    # Een versie weer aanzetten: soap op true zetten en opnieuw bouwen.
     enabled-protocols:
-      v12: { soap: true, json: true }
-      v15: { soap: true, json: true }
-      v16: { soap: true, json: true }
+      v12: { soap: false, json: true }
+      v15: { soap: false, json: true }
+      v16: { soap: false, json: true }
 
     # SteVe pings every open WebSocket session at this interval, so that connections which are idle on the
     # OCPP level are not dropped by the station, or by an intermediary such as a proxy, a load balancer or
