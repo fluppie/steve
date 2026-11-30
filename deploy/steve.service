@@ -1,0 +1,22 @@
+# systemd-service voor SteVe. De @...@-velden worden ingevuld door
+# deploy/install.sh; het resultaat komt in /etc/systemd/system/steve.service.
+[Unit]
+Description=SteVe OCPP server
+Wants=network-online.target
+After=network-online.target mysql.service mariadb.service
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@DIR@
+ExecStart=@JAVA@ -jar @DIR@/target/steve.war
+# Java eindigt met code 143 na een gewone stop (SIGTERM).
+SuccessExitStatus=143
+# Altijd opnieuw proberen, bv. als de database na een stroomuitval
+# nog niet klaar is op het moment dat SteVe start.
+Restart=always
+RestartSec=15
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target
