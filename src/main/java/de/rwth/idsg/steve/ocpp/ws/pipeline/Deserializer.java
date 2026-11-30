@@ -168,6 +168,9 @@ public class Deserializer {
                 requestPayload = new ObjectNode(JsonNodeFactory.instance);
             }
 
+            // own addition: shorten too long descriptive fields instead of rejecting the whole BootNotification
+            BootNotificationFieldTrimmer.trim(inMsg.chargeBoxId(), action, requestPayload);
+
             req = mapper.treeToValue(requestPayload, clazz);
         } catch (ConstraintViolationException | DatabindException e) {
             log.error("Exception occurred", e);
