@@ -132,6 +132,50 @@ if [ -n "$CLIENT_BIN" ] && "$CLIENT_BIN" --defaults-extra-file="$CNF" -N -e 'sel
 fi
 echo "Databasetype: $DB_KIND"
 
+# --- 3b. Controle: OCPP-tags die aan meerdere gebruikers hangen ----------
+# Vanaf databaseversie 1.0.8 mag een OCPP-tag nog maar bij EEN gebruiker horen.
+# Staat dezelfde tag bij meerdere gebruikers, dan mislukt de migratie.
+sql() {
+    "$CLIENT_BIN" --defaults-extra-file="$CNF" "$@" "$DB_SCHEMA" 2>/dev/null \
+        || "$CLIENT_BIN" --defaults-extra-file="$CNF" --protocol=TCP "$@" "$DB_SCHEMA"
+}
+if [ -n "$CLIENT_BIN" ]; then
+    OLD_COLUMN="$(sql -N -e "select count(*) from information_schema.columns where table_schema = database() and table_name = 'user' and column_name = 'ocpp_tag_pk'")"
+    if [ "$OLD_COLUMN" = "1" ]; then
+        step "Controle op OCPP-tags die bij meerdere gebruikers staan"
+        # Resten van een eerder mislukte migratie opruimen (alleen als de tabel leeg is).
+        if [ "$(sql -N -e "select count(*) from information_schema.tables where table_schema = database() and table_name = 'user_ocpp_tag'")" = "1" ]; then
+            [ "$(sql -N -e 'select count(*) from user_ocpp_tag')" = "0" ] \
+                || die "Tabel user_ocpp_tag bestaat al en is niet leeg; dit moet handmatig bekeken worden."
+            sql -e 'drop table user_ocpp_tag'
+            echo "Lege tabel user_ocpp_tag van de vorige poging verwijderd."
+        fi
+        sql -e 'delete from schema_version where success = 0'
+
+        DUP_WHERE='ocpp_tag_pk in (select ocpp_tag_pk from (select ocpp_tag_pk from user where ocpp_tag_pk is not null group by ocpp_tag_pk having count(*) > 1) d)'
+        DUPS="$(sql -N -e "select count(*) from user where $DUP_WHERE")"
+        if [ "$DUPS" != "0" ]; then
+            echo "Deze OCPP-tags staan bij meer dan een gebruiker:"
+            sql -t -e "select o.id_tag as tag, u.user_pk as gebruiker_nr, u.first_name as voornaam, u.last_name as naam from user u join ocpp_tag o on o.ocpp_tag_pk = u.ocpp_tag_pk where u.$DUP_WHERE order by o.id_tag, u.user_pk"
+            echo
+            echo "Oplossing: per tag blijft de koppeling bij de gebruiker met het LAAGSTE nummer"
+            echo "(de oudste); bij de andere gebruikers wordt alleen de koppeling losgemaakt."
+            echo "De tags zelf en de gebruikers blijven bestaan, laden blijft werken."
+            ANSWER="${FIX_TAGS:-}"
+            [ -n "$ANSWER" ] || read -r -p "Zo oplossen? [j/N] " ANSWER
+            case "$ANSWER" in
+                j|J|ja|Ja|1|y|Y) ;;
+                *) die "Gestopt; aan je gegevens is niets gewijzigd. Pas de koppelingen eerst zelf aan (oude SteVe: Data Management > Users) en start dit script opnieuw." ;;
+            esac
+            sql -e "update user u join (select ocpp_tag_pk, min(user_pk) as keep_pk from user where ocpp_tag_pk is not null group by ocpp_tag_pk having count(*) > 1) d on d.ocpp_tag_pk = u.ocpp_tag_pk set u.ocpp_tag_pk = null where u.user_pk <> d.keep_pk"
+            [ "$(sql -N -e "select count(*) from user where $DUP_WHERE")" = "0" ] || die "Er staan nog steeds dubbele koppelingen."
+            echo "Dubbele koppelingen losgemaakt."
+        else
+            echo "Geen dubbele koppelingen."
+        fi
+    fi
+fi
+
 # --- 4. Instellingen overnemen -------------------------------------------
 step "Instellingen overnemen uit de oude installatie"
 git -C "$REPO_DIR" update-index --no-skip-worktree "src/main/resources/application-prod.properties" 2>/dev/null || true
