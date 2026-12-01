@@ -70,9 +70,12 @@ steve:
     # Eigen installatie (branch production): SOAP staat UIT voor alle versies. Het SOAP-eindpunt (/services) kent
     # geen enkele authenticatie en stond daardoor open voor iedereen. Al onze laadpalen gebruiken JSON/WebSocket.
     # Een versie weer aanzetten: soap op true zetten en opnieuw bouwen.
+    # OCPP 1.2 en 1.5 staan helemaal UIT (eigenaar, 1-12-2026): alle laadpalen gebruiken minimaal 1.6. Een paal die
+    # met ocpp1.2/ocpp1.5 verbindt wordt geweigerd, en de operatiepagina's en menu-items verdwijnen (beide layouts).
+    # De code blijft staan (upstream-updates); weer aanzetten = json op true en opnieuw bouwen.
     enabled-protocols:
-      v12: { soap: false, json: true }
-      v15: { soap: false, json: true }
+      v12: { soap: false, json: false }
+      v15: { soap: false, json: false }
       v16: { soap: false, json: true }
 
     # SteVe pings every open WebSocket session at this interval, so that connections which are idle on the
