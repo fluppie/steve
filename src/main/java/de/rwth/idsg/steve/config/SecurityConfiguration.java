@@ -18,6 +18,7 @@
  */
 package de.rwth.idsg.steve.config;
 
+import de.rwth.idsg.steve.web.ui.UiLayoutController;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
@@ -66,7 +67,10 @@ public class SecurityConfiguration {
                         "/", // we have RootRedirectController to redirect "/" to "/manager"
                         "/static/**",
                         SteveProperties.CXF_MAPPING + "/**",
-                        WebSocketConfiguration.PATH_INFIX + "**"
+                        WebSocketConfiguration.PATH_INFIX + "**",
+                        // own addition (branch ui-m365): layout switch, only sets a cookie for the look
+                        prefix + UiLayoutController.NEW_UI_PATH,
+                        prefix + UiLayoutController.OLD_UI_PATH
                     ).permitAll()
                     .requestMatchers(prefix + "/**").hasAuthority("ADMIN")
             )

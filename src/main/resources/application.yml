@@ -40,6 +40,13 @@ server:
 
 steve:
   version: @project.version@
+  # Eigen toevoeging (branch ui-m365): nieuwe layout. Per browser te kiezen via /manager/newui en /manager/oldui
+  # (cookie); zonder keuze geldt default-layout. Overschrijven kan in application-prod.properties,
+  # bijvoorbeeld: steve.ui.default-layout = new
+  ui:
+    default-layout: old        # old | new
+    accent-color: "#0f548c"    # alleen #rrggbb
+    app-name: SteVe            # naam in de bovenbalk van de nieuwe layout
   jooq:
     executive-logging: ${db.sql.logging}
   auth:

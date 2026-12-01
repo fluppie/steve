@@ -18,7 +18,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */-->
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<!--/* own addition (branch ui-m365): with the new layout chosen, signin-new is rendered instead */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="${@uiLayout.newUi} ? ~{signin-new :: page} : _">
 <head>
     <link rel="icon" th:href="@{/static/images/favicon.ico}" type="image/x-icon" />
     <link rel="shortcut icon" th:href="@{/static/images/favicon.ico}" type="image/x-icon" />
@@ -28,7 +29,7 @@
 <body>
 <div class="main">
 <div class="top-banner"><div class="container"><a th:href="@{/manager/home}"><img th:src="@{/static/images/logo2.png}" height="80"></a></div></div>
-<div class="top-menu"></div>
+<div class="top-menu"><div class="container"><ul class="navigation"><li><a th:href="@{/manager/newui}">NEW VIEW</a></li></ul></div></div><!--/* own addition (branch ui-m365) */-->
 <div class="main-wrapper">
     <div class="error" th:if="${param.error != null}">Your name or password is incorrect.</div>
     <div class="content">

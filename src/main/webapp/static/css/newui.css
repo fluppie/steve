@@ -1,0 +1,279 @@
+/*
+ * Own addition (branch ui-m365): stylesheet of the new layout (00-layout-new.html, signin-new.html).
+ * Loaded AFTER the old style.css, which still provides the functional rules; everything here is scoped to
+ * body.newui so the old layout is never affected. No external resources: system font, inline SVG icons.
+ * The accent color comes from the server configuration via the --accent custom property on <body>.
+ */
+
+body.newui {
+    --accent: #0f548c;
+    --accent-hover: color-mix(in srgb, var(--accent) 82%, #000);
+    --accent-soft: color-mix(in srgb, var(--accent) 10%, #fff);
+    --text: #242424;
+    --text-2: #424242;
+    --text-3: #616161;
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --nav-bg: #f5f5f5;
+    --border: #e0e0e0;
+    --border-strong: #d1d1d1;
+    --danger: #c50f1f;
+    --danger-hover: #a80000;
+    --radius: 4px;
+    --top-h: 48px;
+    --nav-w: 248px;
+
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.43;
+    color: var(--text);
+    background: var(--bg);
+}
+
+.newui *, .newui *::before, .newui *::after { box-sizing: border-box; }
+
+.newui a:link, .newui a:visited { color: var(--accent); text-decoration: none; }
+.newui a:hover, .newui a:active { color: var(--accent-hover); text-decoration: underline; }
+.newui :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.newui .nu-visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.newui .nu-skip {
+    position: absolute; left: -9999px; top: 8px; z-index: 100;
+    background: var(--surface); padding: 8px 12px; border-radius: var(--radius);
+}
+.newui .nu-skip:focus { left: 8px; }
+
+/* ---------- top bar ---------- */
+.newui .nu-top {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    min-height: var(--top-h); padding: 0 16px 0 4px;
+    background: var(--accent); color: #fff;
+}
+.newui .nu-icon-btn {
+    width: 44px; height: 44px; border: 0; border-radius: var(--radius);
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; color: #fff; cursor: pointer;
+}
+.newui .nu-icon-btn:hover { background: rgba(255, 255, 255, .14); }
+.newui .nu-icon-btn:focus-visible { outline-color: #fff; }
+.newui .nu-brand, .newui a.nu-brand:link, .newui a.nu-brand:visited {
+    color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; padding-left: 8px;
+}
+.newui .nu-subtitle { font-size: 13px; opacity: .85; }
+.newui .nu-search {
+    flex: 1 1 260px; max-width: 520px; margin: 6px auto;
+    display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px;
+    border-radius: var(--radius); background: #fff; color: var(--text-3);
+}
+.newui .nu-search input[type="search"] {
+    flex: 1; min-width: 0; height: 30px; border: 0; outline: 0; padding: 0;
+    background: transparent; font: inherit; font-size: 14px; color: var(--text);
+}
+.newui .nu-search:focus-within { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent-hover); }
+.newui .nu-account { display: flex; align-items: center; gap: 14px; font-size: 13px; margin-left: auto; }
+.newui .nu-account a:link, .newui .nu-account a:visited { color: #fff; text-decoration: underline; }
+.newui .nu-account a:hover { color: #fff; text-decoration: none; }
+.newui .nu-user { font-weight: 600; }
+
+/* ---------- body: navigation + main ---------- */
+.newui .nu-body { display: flex; align-items: stretch; min-height: calc(100vh - var(--top-h)); }
+
+.newui .nu-nav {
+    flex: 0 0 var(--nav-w); width: var(--nav-w);
+    background: var(--nav-bg); border-right: 1px solid var(--border);
+    padding: 8px 8px 24px;
+    display: flex; flex-direction: column; gap: 2px;
+    position: sticky; top: var(--top-h); align-self: flex-start;
+    max-height: calc(100vh - var(--top-h)); overflow-y: auto;
+}
+.newui .nu-nav > * { flex-shrink: 0; } /* the menu scrolls; items must not be squeezed */
+.newui .nu-group {
+    font-size: 12px; font-weight: 600; color: var(--text-3);
+    padding: 14px 12px 6px; white-space: nowrap; overflow: hidden;
+}
+.newui .nu-nav a.nu-link {
+    display: flex; align-items: center; gap: 12px;
+    min-height: 36px; padding: 0 12px; border-radius: var(--radius);
+    color: var(--text-2); text-decoration: none; white-space: nowrap;
+}
+.newui .nu-nav a.nu-link svg {
+    flex: 0 0 18px; width: 18px; height: 18px;
+    fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
+}
+.newui .nu-nav a.nu-link:hover { background: #ebebeb; color: var(--text); text-decoration: none; }
+.newui .nu-nav a.nu-link[aria-current="page"] {
+    background: var(--surface); color: var(--text); font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* collapsed (desktop): icons only */
+.newui.nu-nav-collapsed .nu-nav { flex-basis: 56px; width: 56px; padding-left: 6px; padding-right: 6px; }
+.newui.nu-nav-collapsed .nu-nav a.nu-link span,
+.newui.nu-nav-collapsed .nu-group { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.newui.nu-nav-collapsed .nu-nav a.nu-link { justify-content: center; padding: 0; }
+
+.newui .nu-main { flex: 1 1 auto; min-width: 0; padding: 20px 24px 32px; }
+
+/* ---------- page content (unchanged upstream templates) ---------- */
+.newui .content {
+    width: auto; margin: 0 0 16px; padding: 20px 24px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+    overflow-x: auto; /* wide tables scroll inside the card, not the page */
+}
+.newui .content::after { content: ""; display: table; clear: both; }
+
+.newui section { background: none; margin: 4px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+.newui section span {
+    background: none; color: var(--text); padding: 0;
+    font-family: inherit; font-size: 18px; font-weight: 600;
+}
+
+/* tables */
+.newui table.res { border-collapse: collapse; width: 100%; font-size: 14px; table-layout: auto; }
+.newui table.res td, .newui table.res th { word-wrap: normal; overflow-wrap: normal; }
+.newui table.res th {
+    text-align: left; padding: 8px 12px; background: var(--surface);
+    color: var(--text-3); font-weight: 600; border-bottom: 1px solid var(--border-strong);
+}
+.newui table.res tr { border-bottom: 1px solid #f0f0f0; }
+.newui table.res tr:nth-child(odd), .newui table.res tr:nth-child(even) { background: var(--surface); }
+.newui table.res tr:hover { background: #f5f5f5; }
+.newui table.res thead tr:hover { background: var(--surface); }
+.newui table.res td { text-align: left; padding: 8px 12px; }
+.newui table.res th.sorting-asc, .newui table.res th.sorting-desc { color: var(--text); }
+
+.newui table.userInput td, .newui table.userInputFullPage td, .newui table.cpd td { padding: 6px 8px; vertical-align: middle; }
+.newui table.userInput td:first-child, .newui table.userInputFullPage td:first-child { color: var(--text-2); }
+.newui table.cpd th { background: var(--surface); color: var(--text-3); }
+
+/* form controls */
+.newui select,
+.newui input[type="text"], .newui input[type="number"], .newui input[type="password"],
+.newui input[type="text"].dateTimePicker, .newui input[type="datetime-local"], .newui input[type="email"],
+.newui textarea {
+    font: inherit; font-size: 14px; color: var(--text);
+    min-height: 32px; padding: 4px 10px; margin: 2px 4px 2px 0;
+    border: 1px solid var(--border-strong); border-bottom-color: #8a8a8a; border-radius: var(--radius);
+    background: var(--surface);
+}
+.newui select[multiple] { padding: 4px; }
+.newui textarea { font-family: inherit; min-height: 6em; }
+.newui select:focus, .newui input:focus, .newui textarea:focus {
+    outline: none; border-bottom: 2px solid var(--accent);
+}
+.newui input:disabled, .newui select:disabled { background: #f0f0f0; color: #8a8a8a; }
+
+/* buttons: primary (submit) and secondary (button) */
+.newui input[type="submit"], .newui input[type="button"], .newui button.nu-btn {
+    font: inherit; font-size: 14px; font-weight: 600;
+    min-width: 96px; height: 32px; padding: 0 16px; margin: 2px 4px 2px 0;
+    border-radius: var(--radius); cursor: pointer;
+    filter: none; text-decoration: none;
+}
+.newui input[type="submit"] { background: var(--accent); border: 1px solid var(--accent); color: #fff; }
+.newui input[type="submit"]:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.newui input[type="submit"].blueSubmit { background: var(--accent); border-color: var(--accent); }
+.newui input[type="submit"].blueSubmit:hover { background: var(--accent-hover); }
+.newui input[type="submit"].redSubmit { background: var(--danger); border-color: var(--danger); }
+.newui input[type="submit"].redSubmit:hover { background: var(--danger-hover); }
+.newui input[type="button"] { background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); }
+.newui input[type="button"]:hover { background: #f5f5f5; }
+.newui input[type="submit"]:disabled, .newui input[type="submit"]:hover:disabled {
+    background: #f0f0f0; border-color: #e0e0e0; color: #bdbdbd; cursor: default;
+}
+.newui input[type="button"]:active, .newui input[type="submit"]:active { top: 0; }
+
+/* messages */
+.newui .info, .newui .warning, .newui .error {
+    border: 1px solid; border-radius: var(--radius); padding: 10px 16px; margin: 0 0 12px;
+}
+.newui .info { color: #0e4775; background: #ebf3fc; border-color: #b4d6fa; }
+.newui .warning { color: #6d4c00; background: #fff9f5; border-color: #fdcfb4; }
+.newui .error { color: #8a0000; background: #fdf3f4; border-color: #eeacb2; }
+
+.newui a.tooltip:link, .newui a.tooltip:visited { color: var(--text-3); }
+.newui a.tooltip:hover span {
+    font-family: inherit; font-size: 13px; color: var(--text); background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 4px 12px rgba(0, 0, 0, .14);
+}
+
+/* left menu of the operation pages */
+.newui .left-menu { width: 220px; }
+.newui .left-menu li a, .newui .left-menu li a:link {
+    background: none; color: var(--text-2); padding: 7px 12px; border-radius: var(--radius); margin-right: 8px;
+}
+.newui .left-menu li a:hover { background: #f0f0f0; color: var(--text); text-decoration: none; }
+.newui .left-menu li a.highlight {
+    background: var(--accent-soft); color: var(--text); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent);
+}
+.newui .left-menu hr { border: 0; border-top: 1px solid var(--border); margin: 6px 8px 6px 0; }
+.newui .op-content, .newui .op15-content, .newui .op16-content, .newui .right-content {
+    margin-left: 220px; border-left: 1px solid var(--border); padding-left: 20px; min-height: 0;
+}
+
+/* home tiles (phase 2 turns these into proper cards; for now a clean restyle) */
+.newui .tileWrapper { display: flex; flex-wrap: wrap; gap: 16px; text-align: left; }
+.newui .tileWrapper a:link, .newui .tileWrapper a:visited {
+    margin: 0; padding: 16px; width: 236px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06); color: var(--text-2);
+    font-size: 14px; font-weight: 600;
+}
+.newui .tileWrapper a:hover { background: var(--surface); box-shadow: 0 4px 12px rgba(0, 0, 0, .12); text-decoration: none; }
+.newui span.formatNumber { color: var(--accent); font-size: 20px; font-weight: 600; }
+.newui span.baseRow { line-height: 26px; }
+.newui span.baseCell:first-child { width: 60%; text-align: left; color: var(--text-3); font-weight: 400; }
+
+/* jQuery UI widgets in the system font */
+.newui .ui-widget { font-family: inherit; font-size: 13px; }
+
+/* ---------- sign-in page ---------- */
+.newui.nu-signin-page .nu-top { padding-left: 16px; }
+.newui .nu-signin {
+    max-width: 380px; margin: 64px auto; padding: 28px 32px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+}
+.newui .nu-signin h1 { font-size: 20px; font-weight: 600; margin: 0 0 16px; }
+.newui .nu-signin form { display: flex; flex-direction: column; gap: 6px; }
+.newui .nu-signin label { font-weight: 600; color: var(--text-2); margin-top: 8px; }
+.newui .nu-signin input[type="text"], .newui .nu-signin input[type="password"] { width: 100%; margin: 0; }
+.newui .nu-signin input[type="submit"] { margin-top: 18px; align-self: flex-start; }
+
+/* ---------- phone and narrow windows ---------- */
+@media (max-width: 768px) {
+    .newui .nu-subtitle { display: none; }
+    .newui .nu-search { order: 5; flex-basis: 100%; max-width: none; margin: 0 0 8px; }
+    .newui .nu-nav {
+        position: fixed; top: var(--nu-top-actual, var(--top-h)); bottom: auto; left: 0; z-index: 40;
+        height: calc(100vh - var(--nu-top-actual, var(--top-h)));
+        height: calc(100dvh - var(--nu-top-actual, var(--top-h)));
+        max-height: none; overflow-y: auto; transform: translateX(-100%); transition: transform .2s ease;
+        box-shadow: 4px 0 16px rgba(0, 0, 0, .18);
+    }
+    .newui.nu-nav-open .nu-nav { transform: none; }
+    .newui.nu-nav-collapsed .nu-nav { flex-basis: var(--nav-w); width: var(--nav-w); }
+    .newui.nu-nav-collapsed .nu-nav a.nu-link span, .newui.nu-nav-collapsed .nu-group {
+        position: static; width: auto; height: auto; clip: auto;
+    }
+    .newui.nu-nav-collapsed .nu-nav a.nu-link { justify-content: flex-start; padding: 0 12px; }
+    .newui .nu-main { padding: 12px; }
+    .newui table.res { min-width: 640px; } /* scrolls sideways inside the card instead of squeezing words */
+    .newui .content { padding: 14px; }
+    .newui .left-menu { float: none; width: auto; margin-bottom: 12px; }
+    .newui .op-content, .newui .op15-content, .newui .op16-content, .newui .right-content {
+        margin-left: 0; border-left: 0; padding-left: 0;
+    }
+    .newui select, .newui input[type="text"], .newui input[type="number"], .newui input[type="password"],
+    .newui textarea { width: 100%; }
+    .newui .tileWrapper a:link, .newui .tileWrapper a:visited { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .newui .nu-nav { transition: none; }
+}

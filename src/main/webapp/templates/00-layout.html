@@ -29,7 +29,9 @@
     </html>
 */-->
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:fragment="layout(content)">
+<!--/* own addition (branch ui-m365): with the new layout chosen, the page is rendered by 00-layout-new instead */-->
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="layout(content)"
+      th:replace="${@uiLayout.newUi} ? ~{00-layout-new :: layout(${content})} : _">
 <head>
     <!--/* Context path for static JS (e.g. AJAX URLs in static/js/snippets/*.js) */-->
     <meta name="ctx-path" th:content="@{/}" />
@@ -86,6 +88,7 @@
                     <li><a th:href="@{/manager/log}">LOG</a></li>
                     <li><a th:href="@{/manager/about}">ABOUT</a></li>
                     <li><a th:href="@{/manager/swagger-ui/index.html}">APIs</a></li>
+                    <li><a th:href="@{/manager/newui}">NEW VIEW</a></li><!--/* own addition (branch ui-m365) */-->
                     <li><a th:href="@{/manager/signout}">SIGN OUT</a></li>
                 </ul>
             </div>

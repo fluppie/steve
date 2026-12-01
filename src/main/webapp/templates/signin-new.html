@@ -1,0 +1,53 @@
+<!--/*
+
+    SteVe - SteckdosenVerwaltung - https://github.com/steve-community/steve
+    Copyright (C) 2013-2026 SteVe Community Team
+    All Rights Reserved.
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/-->
+<!--/*
+    Own addition (branch ui-m365): sign-in page in the new layout. Rendered instead of signin.html when the new
+    layout is chosen. Same form, same fields, same POST target.
+*/-->
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="page">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" th:href="@{/static/images/favicon.ico}" type="image/x-icon" />
+    <link rel="shortcut icon" th:href="@{/static/images/favicon.ico}" type="image/x-icon" />
+    <link rel="stylesheet" type="text/css" th:href="@{/static/css/newui.css}">
+    <title th:text="|Sign in - ${@uiLayout.appName}|">Sign in - SteVe</title>
+</head>
+<body class="newui nu-signin-page" th:style="|--accent: ${@uiLayout.accentColor}|">
+<header class="nu-top">
+    <span class="nu-brand" th:text="${@uiLayout.appName}">SteVe</span>
+    <span class="nu-subtitle">OCPP server</span>
+    <div class="nu-account"><a th:href="@{/manager/oldui}">Old view</a></div>
+</header>
+<main class="nu-signin">
+    <h1>Sign in</h1>
+    <div class="error" role="alert" th:if="${param.error != null}">Your name or password is incorrect.</div>
+    <!--/* th:action adds the CSRF token as hidden input automatically */-->
+    <form method="POST" th:action="@{/manager/signin}">
+        <label for="username">Name</label>
+        <input type="text" name="username" id="username" autocomplete="username" required autofocus />
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password" autocomplete="current-password" required />
+        <input type="submit" value="Sign In" />
+    </form>
+</main>
+</body>
+</html>
