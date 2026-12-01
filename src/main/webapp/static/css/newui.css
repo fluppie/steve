@@ -264,15 +264,43 @@ body.newui {
     }
     .newui.nu-nav-collapsed .nu-nav a.nu-link { justify-content: flex-start; padding: 0 12px; }
     .newui .nu-main { padding: 12px; }
-    .newui table.res { min-width: 640px; } /* scrolls sideways inside the card instead of squeezing words */
-    .newui .content { padding: 14px; }
+    /* wide tables scroll sideways inside the card instead of squeezing words; compact cells so more fits */
+    .newui table.res { min-width: 560px; font-size: 13px; }
+    .newui table.res th, .newui table.res td { padding: 8px; }
+    .newui .content {
+        padding: 14px;
+        /* shadow at the right edge while there is more to scroll (local covers fade it at the ends) */
+        background:
+            linear-gradient(to right, var(--surface) 30%, rgba(255, 255, 255, 0)) left center / 32px 100% no-repeat local,
+            linear-gradient(to left, var(--surface) 30%, rgba(255, 255, 255, 0)) right center / 32px 100% no-repeat local,
+            radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, .16), rgba(0, 0, 0, 0)) left center / 12px 100% no-repeat scroll,
+            radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, .16), rgba(0, 0, 0, 0)) right center / 12px 100% no-repeat scroll,
+            var(--surface);
+    }
+    .newui table.res { background: transparent; }
+    .newui table.res tr:nth-child(odd), .newui table.res tr:nth-child(even), .newui table.res th { background: transparent; }
+
+    /* forms: label above the field instead of a half-width label column */
+    .newui table.userInput, .newui table.userInputFullPage { width: 100%; }
+    .newui table.userInput tbody, .newui table.userInput tr, .newui table.userInput td,
+    .newui table.userInputFullPage tbody, .newui table.userInputFullPage tr, .newui table.userInputFullPage td {
+        display: block; width: auto;
+    }
+    .newui table.userInput td:first-child, .newui table.userInputFullPage td:first-child {
+        width: auto; text-align: left; padding: 10px 0 2px; font-weight: 600;
+    }
+    .newui table.userInput td, .newui table.userInputFullPage td { padding: 0; }
+    .newui table.userInput td:first-child:empty, .newui table.userInputFullPage td:first-child:empty { display: none; }
     .newui .left-menu { float: none; width: auto; margin-bottom: 12px; }
     .newui .op-content, .newui .op15-content, .newui .op16-content, .newui .right-content {
         margin-left: 0; border-left: 0; padding-left: 0;
     }
     .newui select, .newui input[type="text"], .newui input[type="number"], .newui input[type="password"],
     .newui textarea { width: 100%; }
-    .newui .tileWrapper a:link, .newui .tileWrapper a:visited { width: 100%; }
+    /* home tiles: two per row, compact */
+    .newui .tileWrapper { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .newui .tileWrapper a:link, .newui .tileWrapper a:visited { width: auto; padding: 12px; font-size: 13px; }
+    .newui span.formatNumber { font-size: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
