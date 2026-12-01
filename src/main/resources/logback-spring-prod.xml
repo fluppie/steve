@@ -19,6 +19,24 @@
         </encoder>
     </appender>
 
+    <!-- Own addition (branch production): measuring log of the REST API (ApiAccessLogFilter), one JSON line per
+         call. Daily rollover, kept for about 6 months (183 days). -->
+    <appender name="API_ACCESS" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/steve-api.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/steve-api-%d{yyyy-MM-dd}.log.gz</fileNamePattern>
+            <maxHistory>183</maxHistory>
+            <totalSizeCap>2GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <logger name="steve.api-access" level="INFO" additivity="false">
+        <appender-ref ref="API_ACCESS" />
+    </logger>
+
     <root level="INFO">
         <appender-ref ref="FILE" />
     </root>
