@@ -19,6 +19,10 @@
 # De oude installatie (standaard ~/steve) blijft onaangeroerd staan.
 # Andere oude map?  OLD_DIR=/pad/naar/oude/steve bash deploy/install.sh
 #
+# Draait deze commit al, dan vraagt het script eerst of er toch opnieuw gebouwd moet worden.
+# Het waarschuwt ook als GitHub nieuwere commits heeft die nog niet binnengehaald zijn.
+# Zonder vragen opnieuw bouwen: REBUILD=1 bash deploy/install.sh
+#
 set -euo pipefail
 
 SERVICE="steve"
@@ -48,6 +52,46 @@ prop() {
 [ "$(id -u)" -ne 0 ] || die "Draai dit script als gewone gebruiker, niet als root (SteVe mag niet als root draaien)."
 [ -f "$REPO_DIR/pom.xml" ] || die "Geen pom.xml in $REPO_DIR; draai het script vanuit de SteVe-checkout."
 [ "$REPO_DIR" != "$(cd "$OLD_DIR" 2>/dev/null && pwd)" ] || die "De nieuwe checkout mag niet dezelfde map zijn als de oude installatie ($OLD_DIR)."
+
+# --- 0. Is er wel iets nieuws? --------------------------------------------
+# Na een geslaagde installatie bewaren we welke commit draait. Is de checkout daarna niet veranderd,
+# dan vragen we eerst of er toch opnieuw gebouwd moet worden (stoppen, back-up en bouwen kosten
+# minuten en een onderbreking voor de laadpalen). Zonder vraag opnieuw bouwen: REBUILD=1
+STATE_FILE="${STATE_FILE:-$HOME/.config/steve-install/installed-commit}"
+CUR_COMMIT="$(git -C "$REPO_DIR" rev-parse HEAD 2>/dev/null || echo onbekend)"
+CUR_BRANCH="$(git -C "$REPO_DIR" rev-parse --abbrev-ref HEAD 2>/dev/null || echo onbekend)"
+echo "Checkout          : $CUR_BRANCH, commit $(git -C "$REPO_DIR" log -1 --format='%h %s' 2>/dev/null || echo "$CUR_COMMIT")"
+
+ask_yes() { # $1 = vraag; REBUILD=1 beantwoordt met ja, geen terminal = nee
+    local a="${REBUILD:-}"
+    [ -n "$a" ] || read -r -p "$1 [j/N] " a || a=""
+    case "$a" in j|J|ja|Ja|1|y|Y) return 0 ;; *) return 1 ;; esac
+}
+
+# Staan er op GitHub nieuwere commits die nog niet binnengehaald zijn?
+if git -C "$REPO_DIR" fetch -q 2>/dev/null; then
+    BEHIND="$(git -C "$REPO_DIR" rev-list --count 'HEAD..@{u}' 2>/dev/null || echo 0)"
+    if [ "${BEHIND:-0}" -gt 0 ]; then
+        echo
+        echo "LET OP: op GitHub staan $BEHIND nieuwere commit(s) op $CUR_BRANCH die hier nog niet staan:"
+        git -C "$REPO_DIR" log --format='  %h %s' 'HEAD..@{u}' | head -n 10
+        echo "Haal ze eerst binnen met:  git pull && bash deploy/install.sh"
+        ask_yes "Toch verder met de huidige (oudere) versie?" || { echo "Gestopt; er is niets gewijzigd."; exit 0; }
+    fi
+else
+    echo "(GitHub niet bereikbaar; niet gecontroleerd of er nieuwere commits zijn.)"
+fi
+
+# Lokale wijzigingen aan gevolgde bestanden tellen als "nieuw". De instellingen (skip-worktree) en de
+# keystore (genegeerd) tellen niet mee.
+DIRTY="$(git -C "$REPO_DIR" status --porcelain --untracked-files=no 2>/dev/null || true)"
+LAST_COMMIT="$(cat "$STATE_FILE" 2>/dev/null || true)"
+if [ -n "$LAST_COMMIT" ] && [ "$LAST_COMMIT" = "$CUR_COMMIT" ] && [ -z "$DIRTY" ] \
+    && systemctl is-active --quiet "$SERVICE" 2>/dev/null; then
+    echo
+    echo "Geen wijzigingen: deze commit draait al (geinstalleerd op $(date -r "$STATE_FILE" '+%d-%m-%Y %H:%M'))."
+    ask_yes "Toch opnieuw bouwen en installeren?" || { echo "Niets gedaan; SteVe draait gewoon verder."; exit 0; }
+fi
 
 # --- Oude configuratie zoeken -------------------------------------------
 OLD_CONF=""
@@ -264,6 +308,15 @@ done
 if [ -z "$OK" ]; then
     sudo journalctl -u "$SERVICE" -n 40 --no-pager || true
     die "SteVe antwoordt niet op $URL. Zie de regels hierboven en ~/logs/steve.log."
+fi
+
+# Onthouden welke commit nu draait (voor "Is er wel iets nieuws?" de volgende keer).
+# Met lokale wijzigingen niet: dan wordt de volgende keer altijd opnieuw gebouwd.
+if [ -z "$DIRTY" ] && [ "$CUR_COMMIT" != "onbekend" ]; then
+    mkdir -p "$(dirname "$STATE_FILE")"
+    echo "$CUR_COMMIT" > "$STATE_FILE"
+else
+    rm -f "$STATE_FILE"
 fi
 
 cat <<EOF
