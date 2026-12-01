@@ -2,3 +2,8 @@
 /.idea
 *.iml
 .DS_Store
+
+# Own addition (branch production): key stores with private keys (TLS) never in git
+*.jks
+*.p12
+*.pfx
