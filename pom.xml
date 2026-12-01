@@ -162,6 +162,8 @@
                         <exclude>**/*.yaml</exclude>
                         <exclude>**/*.PNG</exclude>
                         <exclude>**/Dockerfile</exclude>
+                        <!-- own addition (branch production): our install script and service file -->
+                        <exclude>deploy/**</exclude>
 
                     </excludes>
                     <mapping>
