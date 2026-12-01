@@ -88,7 +88,8 @@ body.newui {
     padding: 8px 8px 24px;
     display: flex; flex-direction: column; gap: 2px;
     position: sticky; top: var(--top-h); align-self: flex-start;
-    max-height: calc(100vh - var(--top-h)); overflow-y: auto;
+    /* full height, so the menu background reaches the bottom of the window; sticky keeps it in view */
+    height: calc(100vh - var(--top-h)); overflow-y: auto;
 }
 .newui .nu-nav > * { flex-shrink: 0; } /* the menu scrolls; items must not be squeezed */
 .newui .nu-group {
